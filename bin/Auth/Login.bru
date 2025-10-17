@@ -1,0 +1,23 @@
+meta {
+  name: Login
+  type: http
+  seq: 1
+}
+
+post {
+  url: https://da-bin.nyxx.workers.dev/auth/login
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "email":"nyx@bemee.in",
+    "password":"1234567890"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

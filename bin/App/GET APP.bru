@@ -1,0 +1,23 @@
+meta {
+  name: GET APP
+  type: http
+  seq: 2
+}
+
+get {
+  url: https://da-bin.nyxx.workers.dev/apps
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "name":"Scrapper",
+    "description":"For rootz scrrapper related work"
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}

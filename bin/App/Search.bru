@@ -1,0 +1,29 @@
+meta {
+  name: Search
+  type: http
+  seq: 5
+}
+
+get {
+  url: https://da-bin.nyxx.workers.dev/data/search/0199f3f8-3124-742f-978a-892b9920cc97?q=dev
+  body: json
+  auth: inherit
+}
+
+params:query {
+  q: dev
+}
+
+body:json {
+  {
+    "project_id":"0199f3ed-4a07-777f-8ff4-1e50a77a85ab",
+    "content":{
+      "ronnie":"the devv"
+    }
+  }
+}
+
+settings {
+  encodeUrl: true
+  timeout: 0
+}
