@@ -23,7 +23,11 @@ const createDataSchema = z.object({
 });
 
 // Helper to verify project ownership
-async function verifyProjectOwnership(db: ReturnType<typeof getDb>, projectId: string, userId: number): Promise<boolean> {
+async function verifyProjectOwnership(
+  db: ReturnType<typeof getDb>,
+  projectId: string,
+  userId: string
+): Promise<boolean> {
   const project = await db.query.projectsTable.findFirst({
     where: and(
       eq(projectsTable.id, projectId),

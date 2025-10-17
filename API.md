@@ -5,7 +5,8 @@ A lightweight Hono.js API running on Cloudflare Workers with D1 database for man
 ## Features
 
 - 🔐 Session-based authentication with secure HTTP-only cookies
-- 📱 App/Project management
+- � API Key authentication for data creation (perfect for scrapers & automation)
+- �📱 App/Project management
 - 📊 Data storage with JSON meta and content fields
 - 🔍 Full-text search through JSON data
 - 📄 Pagination support
@@ -179,20 +180,24 @@ Get a specific app by ID.
 
 ---
 
-### Data Routes (Protected)
+### Data Routes
 
-All data routes require authentication via session cookie.
+#### POST `/data` (Public - API Key Authentication)
+Create a new data entry using project ID as API key. **Perfect for scrapers, webhooks, and external services!**
 
-#### POST `/data`
-Create a new data entry.
+**Headers:**
+```
+X-API-Key: 550e8400-e29b-41d4-a716-446655440000  (your project ID)
+Content-Type: application/json
+```
 
 **Request Body:**
 ```json
 {
-  "project_id": "550e8400-e29b-41d4-a716-446655440000",
   "meta": {
     "title": "Data Entry Title",
-    "tags": ["tag1", "tag2"]
+    "tags": ["tag1", "tag2"],
+    "source": "web-scraper"
   },
   "content": {
     "body": "The actual content",
@@ -216,10 +221,32 @@ Create a new data entry.
 }
 ```
 
+**Example cURL:**
+```bash
+curl -X POST https://your-worker.workers.dev/data \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: 550e8400-e29b-41d4-a716-446655440000" \
+  -d '{"meta":{"source":"scraper"},"content":{"title":"Test"}}'
+```
+
+**Example Python:**
+```python
+import requests
+
+response = requests.post(
+    'https://your-worker.workers.dev/data',
+    headers={'X-API-Key': '550e8400-e29b-41d4-a716-446655440000'},
+    json={
+        'meta': {'source': 'python-scraper'},
+        'content': {'title': 'Scraped Data'}
+    }
+)
+```
+
 ---
 
-#### GET `/data/app/:appId`
-Get all data entries for an app with pagination.
+#### GET `/data/app/:appId` (Protected)
+Get all data entries for an app with pagination. **Requires session authentication.**
 
 **Query Parameters:**
 - `page` (optional): Page number (default: 1)
@@ -253,8 +280,8 @@ Get all data entries for an app with pagination.
 
 ---
 
-#### GET `/data/:id`
-Get a single data entry by ID.
+#### GET `/data/:id` (Protected)
+Get a single data entry by ID. **Requires session authentication.**
 
 **Response (200):**
 ```json
@@ -272,8 +299,8 @@ Get a single data entry by ID.
 
 ---
 
-#### GET `/data/search/:appId`
-Search through meta and content JSON fields.
+#### GET `/data/search/:appId` (Protected)
+Search through meta and content JSON fields. **Requires session authentication.**
 
 **Query Parameters:**
 - `q` (required): Search query
@@ -308,6 +335,49 @@ Search through meta and content JSON fields.
     "hasPrev": false
   }
 }
+```
+
+---
+
+## Authentication Methods
+
+### Session-Based (Cookie Authentication)
+Used for web applications and authenticated user sessions.
+
+1. Login via `/auth/signup` or `/auth/login`
+2. Session cookie is automatically set
+3. Use for: `/apps/*`, `/data/app/*`, `/data/search/*`, `/data/:id` routes
+
+### API Key Authentication
+Used for scrapers, automation, and external services.
+
+1. Create an app via `/apps` (requires session)
+2. Use the app's `id` as your API key
+3. Include in header: `X-API-Key: your-project-id`
+4. Use for: `POST /data` route only
+
+**Getting Your API Key:**
+```bash
+# 1. Login and create an app
+curl -X POST http://localhost:8787/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123"}' \
+  -c cookies.txt
+
+# 2. Create app and get the ID
+curl -X POST http://localhost:8787/apps \
+  -H "Content-Type: application/json" \
+  -b cookies.txt \
+  -d '{"name":"My Scraper Project","description":"Data collection"}'
+
+# Response includes the app ID - this is your API key!
+# "id": "550e8400-e29b-41d4-a716-446655440000"
+
+# 3. Use the ID as API key for posting data
+curl -X POST http://localhost:8787/data \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: 550e8400-e29b-41d4-a716-446655440000" \
+  -d '{"meta":{"source":"scraper"},"content":{"data":"scraped content"}}'
 ```
 
 ---

@@ -44,12 +44,18 @@ auth.post('/signup', async (c) => {
     // Hash password and create user
     const passwordHash = await hashPassword(validated.password);
     
-    const [newUser] = await db.insert(usersTable).values({
-      name: validated.name,
-      email: validated.email,
-      password: passwordHash,
-      age: validated.age,
-    }).returning({ id: usersTable.id, name: usersTable.name, email: usersTable.email });
+    const [newUser] = await db
+      .insert(usersTable)
+      .values({
+        name: validated.name,
+        email: validated.email,
+        password: passwordHash,
+      })
+      .returning({
+        id: usersTable.id,
+        name: usersTable.name,
+        email: usersTable.email,
+      });
     
     // Create session
     const [session] = await db.insert(sessionsTable).values({
